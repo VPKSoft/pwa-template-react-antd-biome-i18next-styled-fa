@@ -61,7 +61,7 @@ Options:
   --icon-url <url>           ... the URL of the icon
   --theme-color <#rrggbb>    The PWA theme color
   --background-color <#hex>  The PWA splash screen background color
-  --setup-github             Also apply the GitHub repository settings and the branch ruleset (needs the gh CLI
+  --setup-github             Also apply the GitHub repository settings, the branch ruleset and GitHub Pages (needs the gh CLI
                              and the "develop" branch pushed to GitHub)
   --keep-script              Keep this script and the "initialize" npm script afterwards
   -y, --yes                  Do not ask; use the options and the defaults
@@ -218,7 +218,7 @@ npm run dev
 
 The application name, description, colors, copyright and URLs are in \`app.config.json\`.
 
-Every push to \`develop\` is built and published to GitHub Pages by \`.github/workflows/deploy-pages.yml\`${repository ? ` (enable GitHub Pages with the *GitHub Actions* source in the [repository settings](https://github.com/${repository.owner}/${repository.name}/settings/pages))` : ""}.
+Every push to \`develop\` is built and published to GitHub Pages by \`.github/workflows/deploy-pages.yml\`${repository ? ` once GitHub Pages is on (*GitHub Actions* source in the [repository settings](https://github.com/${repository.owner}/${repository.name}/settings/pages)); until then the workflow is skipped` : ""}.
 A merge that changes the version in \`package.json\` creates a \`vX.Y.Z\` tag and a GitHub release (\`.github/workflows/release.yml\`).
 ${config.iconCredit ? `\n## Credits\nApp icon: [${config.iconCredit.source}](${config.iconCredit.url}) by ${config.iconCredit.author}.\n` : ""}
 ## License
@@ -307,6 +307,30 @@ const setupGitHub = (repository: Repository) => {
         throw new Error(`Could not apply the "${ruleset.name}" ruleset to ${slug}.`);
     }
     console.log(`${existing ? "Updated" : "Created"} the "${ruleset.name}" ruleset.`);
+
+    setupPages(slug);
+};
+
+/** Turns on GitHub Pages with GitHub Actions as the source, for the deploy-pages workflow. */
+const setupPages = (slug: string) => {
+    const buildType = run("gh", ["api", `repos/${slug}/pages`, "--jq", ".build_type"]);
+    if (buildType === "workflow") {
+        console.log("GitHub Pages already deploys from GitHub Actions.");
+        return;
+    }
+    // POST creates the Pages site; PUT switches an existing one (deploying from a branch) to GitHub Actions.
+    const method = buildType === null ? "POST" : "PUT";
+    const result = run("gh", ["api", "--method", method, `repos/${slug}/pages`, "-f", "build_type=workflow"]);
+    if (result === null) {
+        // Not fatal: Pages may be unavailable, e.g. for a private repository on the free plan.
+        console.warn(
+            "Could not turn on GitHub Pages; turn it on in Settings > Pages (Source: GitHub Actions) to deploy the app."
+        );
+        return;
+    }
+    console.log(
+        `Turned on GitHub Pages. The next push to develop deploys the app (or run "Deploy to GitHub Pages" by hand).`
+    );
 };
 
 const main = async () => {

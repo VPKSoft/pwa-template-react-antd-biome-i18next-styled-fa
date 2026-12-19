@@ -28,10 +28,11 @@ A GitHub template for a [progressive web app](https://en.wikipedia.org/wiki/Prog
    ```bash
    npm run initialize -- --yes --name "My App" --holder "Jane Doe" --icon ../my-icon.svg
    ```
-4. To apply the repository settings as well (rebase merging only, `develop` as the default branch and the branch
-   ruleset in `.github/rulesets/develop.json`: changes only through pull requests), push the `develop` branch and add
-   `--setup-github` (needs the [GitHub CLI](https://cli.github.com)).
-5. Enable GitHub Pages with the *GitHub Actions* source in the repository settings for the deploy workflow.
+4. To apply the repository settings as well (rebase merging only, `develop` as the default branch, the branch
+   ruleset in `.github/rulesets/develop.json`: changes only through pull requests, and GitHub Pages deployed from
+   GitHub Actions), push the `develop` branch and add `--setup-github` (needs the [GitHub CLI](https://cli.github.com)).
+   Without it, turn on GitHub Pages in *Settings > Pages* with the *GitHub Actions* source; until then the deploy
+   workflow is skipped.
 
 ## Development
 ```bash
