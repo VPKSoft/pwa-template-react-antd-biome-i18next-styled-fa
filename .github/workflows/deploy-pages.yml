@@ -18,6 +18,10 @@ concurrency:
 
 jobs:
   build:
+    # A repository created from the template has no Pages site until it is turned on (Settings > Pages > Source:
+    # GitHub Actions, or `npm run initialize -- --setup-github`). Until then pushes skip the deployment instead of
+    # failing; a manual run still tries, so a setup problem shows up.
+    if: github.event.repository.has_pages || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
