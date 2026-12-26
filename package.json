@@ -2,7 +2,7 @@
     "name": "pwa-template-react-antd-biome-i18next-styled-fa",
     "description": "A progressive web app built with React, Ant Design, i18next, styled-components and Font Awesome.",
     "private": true,
-    "version": "0.1.0",
+    "version": "0.1.1",
     "type": "module",
     "scripts": {
         "initialize": "node scripts/Initialize.ts",
